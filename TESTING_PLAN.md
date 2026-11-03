@@ -1,0 +1,357 @@
+
+# AI Neural Network Doctor — Testing Plan
+
+## Objective
+
+Verify each component independently before integrating it into the full multi-agent system.
+
+Every Codex task must include appropriate tests.
+
+Do not proceed to the next task until the current task passes its required tests.
+
+## Testing Strategy
+
+Use three levels of testing:
+
+1. Unit tests: Test individual functions with controlled inputs.
+2. Integration tests: Test interactions between components.
+3. End-to-end tests: Test the complete application.
+
+Use pytest.
+
+Mock Gemini API calls in ordinary automated tests to minimize costs.
+
+Use real Gemini calls only for explicitly requested integration tests.
+
+Do not invent successful test results.
+
+---
+
+## Phase 1 — Foundation
+
+### Task 1: Project Setup
+
+Verify:
+- Required folders exist.
+- Dependencies can be installed.
+- Python modules import correctly.
+- Environment variables are handled safely.
+- Basic test suite runs.
+
+Expected result:
+Project environment is ready.
+
+### Task 2: LangGraph
+
+Verify:
+- Graph compiles.
+- Nodes execute.
+- Edges connect correctly.
+- Shared Pydantic state updates.
+- Invalid state is handled appropriately.
+
+Expected result:
+A working graph with observable state changes.
+
+### Task 3: Gemini
+
+Verify:
+- Gemini client initializes.
+- A simple prompt returns a response.
+- Invalid credentials produce a useful error.
+- Missing API key is handled safely.
+
+Expected result:
+Successful LLM invocation.
+
+---
+
+## Phase 2 — Agents
+
+### Task 4: Diagnosis Agent
+
+Test:
+- Possible overfitting.
+- Possible underfitting.
+- Insufficient training information.
+- Invalid metrics.
+
+Expected result:
+Evidence-based diagnosis without fabricated information.
+
+### Task 5: Research Agent
+
+Test:
+- Receives diagnosis information.
+- Produces relevant research queries.
+- Handles missing evidence.
+- Returns properly formatted findings.
+
+Expected result:
+Relevant troubleshooting guidance.
+
+### Task 6: Modification Agent
+
+Test:
+- Valid learning rate modification.
+- Valid dropout proposal.
+- Unsupported modification.
+- Invalid parameter values.
+
+Expected result:
+Safe, validated modification proposals.
+
+### Task 7: Evaluation Agent
+
+Test:
+- Improved validation score.
+- Worse validation score.
+- Equal scores.
+- Missing experiment results.
+
+Expected result:
+Correct comparison and justified decisions.
+
+### Task 8: Agent Integration
+
+Test:
+- All agents execute in the correct order.
+- State passes between agents.
+- Required outputs are available.
+- Missing information is handled.
+
+Expected result:
+Successful multi-agent workflow.
+
+---
+
+## Phase 3 — Tools and RAG
+
+### Task 9: Inspection Tools
+
+Test:
+- Simple Keras model.
+- Model with multiple layers.
+- Valid training history.
+- Missing history.
+- Invalid model.
+
+Expected result:
+Correct architecture and metric extraction.
+
+### Task 10: RAG
+
+Test:
+- Documents are loaded.
+- Embeddings are generated.
+- Vector database stores documents.
+- Relevant documents are retrieved.
+- Empty queries are handled.
+
+Expected result:
+Working vectorized retrieval.
+
+### Task 11: Tool Calling
+
+Test:
+- Agent requests a tool.
+- Tool executes.
+- Tool result returns to agent.
+- AIMessage contains tool_calls.
+- ToolMessage is produced.
+- Different agents have different toolsets.
+
+Expected result:
+Real LangChain tool-calling behavior.
+
+### Task 12: Structured Output
+
+Test:
+- Valid Pydantic output.
+- Invalid fields.
+- Missing required values.
+- Unsupported modification types.
+
+Expected result:
+Correct schema validation and useful error handling.
+
+---
+
+## Phase 4 — Model Improvement
+
+### Task 13: Modification Engine
+
+Test:
+- Learning rate changes.
+- Dropout modifications.
+- L2 regularization.
+- Layer width changes.
+- Invalid parameters.
+- Original model preservation.
+
+Expected result:
+Valid modified Keras models.
+
+### Task 14: Training Engine
+
+Test:
+- Model trains on a small dataset.
+- Metrics are recorded.
+- Training settings are reproducible.
+- Model is saved.
+- Training failures are handled.
+
+Expected result:
+Real training and evaluation results.
+
+### Task 15: Conditional Routing
+
+Test:
+- Continue when another experiment is allowed.
+- Stop when experiment budget is exhausted.
+- Stop when stopping criteria are met.
+- Handle missing scores.
+
+Expected result:
+Correct LangGraph routing.
+
+### Task 16: Improvement Loop
+
+Test:
+- Complete one experiment.
+- Complete multiple experiments.
+- Handle unsuccessful modifications.
+- Preserve best-performing model.
+- Stop after maximum attempts.
+
+Expected result:
+Working automatic improvement workflow.
+
+---
+
+## Phase 5 — Reliability
+
+### Task 17: Memory
+
+Test:
+- State is checkpointed.
+- Same thread ID restores previous state.
+- Different thread IDs remain independent.
+- Experiment history is preserved.
+
+Expected result:
+Correct MemorySaver behavior.
+
+### Task 18: Message Inspection
+
+Verify:
+- HumanMessage is visible.
+- AIMessage is visible.
+- Tool calls are visible.
+- ToolMessage is visible.
+- Execution traces are understandable.
+
+Expected result:
+Demonstrable LangChain message interactions.
+
+### Task 19: Error Handling
+
+Test:
+- Missing model.
+- Unsupported model.
+- Invalid dataset.
+- API timeout or failure.
+- Training exception.
+- Invalid modification.
+- Resource limit reached.
+
+Expected result:
+Controlled failures and informative messages.
+
+### Task 20: End-to-End Testing
+
+Test a complete investigation using a small Keras classification model.
+
+Verify:
+1. Model inspection.
+2. Diagnosis.
+3. RAG retrieval.
+4. Modification proposal.
+5. Validated modification.
+6. Training.
+7. Evaluation.
+8. Conditional routing.
+9. Memory.
+10. Final report.
+
+Expected result:
+The complete workflow executes and produces real results.
+
+Improvement is not guaranteed. The system must report unsuccessful experiments honestly.
+
+---
+
+## Phase 6 — Delivery
+
+### Task 21: User Interface
+
+Verify:
+- Valid input upload.
+- Invalid input handling.
+- Investigation execution.
+- Result display.
+- Best-model access.
+
+### Task 22: Repository
+
+Verify:
+- README is complete.
+- Installation instructions work.
+- No credentials are committed.
+- Required files are present.
+
+### Task 23: Report
+
+Verify:
+- All professor-required topics are addressed.
+- Claims match implemented features.
+- Results are real.
+- Report does not exceed six pages.
+
+### Task 24: Demo
+
+Verify:
+- Demo runs successfully.
+- Required LangGraph features are visible.
+- Agent and tool interactions are demonstrated.
+- Video does not exceed four minutes.
+
+---
+
+## Required Codex Testing Report
+
+After every task, provide:
+
+### Implementation
+What was built.
+
+### Files
+Files created or modified.
+
+### Tests
+Exact test commands.
+
+### Results
+Passed, failed, or not executed.
+
+### Limitations
+Known problems or incomplete functionality.
+
+### Next Step
+Recommended next task.
+
+Never claim a test passed unless it was actually executed.
+
+## Completion Rule
+
+A task is complete only after its implementation has been tested and verified.
