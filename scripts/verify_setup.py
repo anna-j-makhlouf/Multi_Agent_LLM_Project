@@ -5,6 +5,8 @@ from __future__ import annotations
 import importlib
 import importlib.metadata
 import os
+import platform
+import struct
 from pathlib import Path
 import sys
 
@@ -25,6 +27,9 @@ REQUIRED_DISTRIBUTIONS = (
     "matplotlib",
     "python-dotenv",
     "pytest",
+    "streamlit",
+    "sentence-transformers",
+    "chromadb",
 )
 
 EXPECTED_DIRECTORIES = (
@@ -43,6 +48,9 @@ EXPECTED_FILES = (
     "pyproject.toml",
     ".env.example",
     ".gitignore",
+    "app.py",
+    "scripts/demo_rag.py",
+    "scripts/live_doctor_4_agents.py",
 )
 
 MINIMUM_PYTHON = (3, 10)
@@ -92,6 +100,17 @@ def check_required_packages() -> bool:
             all_available = False
         else:
             _report("PASS", f"Found {distribution} {version}")
+    if all_available:
+        for module_name in ("tensorflow", "streamlit", "chromadb", "sentence_transformers"):
+            try:
+                importlib.import_module(module_name)
+            except Exception as exc:
+                _report("FAIL", f"Cannot import {module_name}: {type(exc).__name__}. Check the active environment and native runtime dependencies.")
+                if module_name == "tensorflow" and platform.system() == "Windows":
+                    _report("WARNING", "Check 64-bit Python and the Microsoft Visual C++ x64 Redistributable.")
+                all_available = False
+            else:
+                _report("PASS", f"Imported {module_name}")
     return all_available
 
 
@@ -140,6 +159,11 @@ def main() -> int:
     """Run all setup checks and return a process exit code."""
     print("AI Neural Network Doctor setup verification")
     print("=" * 43)
+    print(f"Platform: {platform.system()} {platform.release()} ({platform.machine()}, {struct.calcsize('P') * 8}-bit Python)")
+    print(f"Interpreter: {sys.executable}")
+    if platform.system() == "Windows" and struct.calcsize("P") != 8:
+        _report("FAIL", "Windows requires a 64-bit Python interpreter for TensorFlow.")
+        return 1
 
     essential_checks = (
         check_python_version(),

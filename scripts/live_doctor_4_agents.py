@@ -59,9 +59,14 @@ def portable_paths(value: object, root: Path) -> object:
     reload checks); outputs use repo-relative paths so summaries are portable
     and do not contain the local user's home directory.
     """
-    prefix = str(root.resolve()) + os.sep
     if isinstance(value, str):
-        return value.replace(prefix, "")
+        # Match either separator after the repository root, including mixed paths
+        # in diagnostic prose. Normalize only the matched path, not other text.
+        resolved = root.resolve()
+        roots = sorted({str(resolved), resolved.as_posix()}, key=len, reverse=True)
+        prefix = r"(?:" + "|".join(re.escape(item) for item in roots) + r")[/\\]"
+        pattern = prefix + r"([^\s;,'\"<>()[\]{}]+)"
+        return re.sub(pattern, lambda match: match.group(1).replace("\\", "/"), value)
     if isinstance(value, dict):
         return {key: portable_paths(item, root) for key, item in value.items()}
     if isinstance(value, list):
