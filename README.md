@@ -71,17 +71,61 @@ Paths are relative to `src/neural_network_doctor/`.
 
 ## Setup
 
-Requirements: Python 3.10–3.13 (tested on 3.11), macOS or Linux, ~3 GB disk
-(TensorFlow), and a Google Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey)).
+Requirements: Python 3.10–3.13 (3.11 recommended), macOS/Linux or
+64-bit Windows on an x86-64 CPU, several GB of free disk space (TensorFlow,
+PyTorch and the embedding cache; allow at least 8 GB), and a Google Gemini API
+key ([Google AI Studio](https://aistudio.google.com/apikey)). CPU execution is
+sufficient; CUDA, a dedicated GPU and WSL are not required. On Windows, install
+the [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+if it is not already installed. See [TensorFlow installation](https://www.tensorflow.org/install/pip)
+and the [TensorFlow 2.21 Windows wheels](https://pypi.org/project/tensorflow/2.21.0/).
+
+Download the repository using **Code → Download ZIP**, extract it, and open the
+folder containing `app.py` and `requirements.txt` in VS Code. Alternatively,
+clone it with Git (recommended if running the Git-related tests):
 
 ```bash
-git clone https://github.com/anna-j-makhlouf/Multi_Agent_LLM_Project.git && cd Multi_Agent_LLM_Project
-python3.11 -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/anna-j-makhlouf/Multi_Agent_LLM_Project.git
+cd Multi_Agent_LLM_Project
+```
+
+### Windows (PowerShell in VS Code)
+
+```powershell
+py -3.11 --version
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
-cp .env.example .env          # then put your key in .env (never commit it)
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned`
+then retry activation, if allowed by your institution. Alternatively, do not change the
+policy: use `.\.venv\Scripts\python.exe` instead of `python`
+for every remaining command, including installation and Streamlit. In VS Code,
+select `.venv\Scripts\python.exe` using **Python: Select Interpreter**.
+If `py -3.11` is not available, install 64-bit Python 3.11 from
+[python.org](https://www.python.org/downloads/windows/) and reopen VS Code.
+
+### macOS / Linux (Bash or Zsh)
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+[ -f .env ] || cp .env.example .env
+```
+
+### Common configuration (all platforms)
+
+Open `.env` in VS Code and replace `your_gemini_api_key_here` with your own
+Gemini API key. Do not commit `.env` or show the key in the demonstration.
+Run all remaining commands from the repository root with the virtual environment
+active (or use its Python executable explicitly).
 
 `.env` settings:
 
@@ -97,11 +141,16 @@ cp .env.example .env          # then put your key in .env (never commit it)
 One-time local RAG setup (no Gemini calls). Download the embedding model, then
 build the vector index under `.chroma/`:
 
-```bash
-python -c 'from sentence_transformers import SentenceTransformer; SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")'
-python scripts/demo_rag.py --real-local --expanded     # indexes 53 knowledge documents
-python scripts/verify_setup.py                          # optional: checks packages, files, key presence
+```text
+python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2', device='cpu')"
+python scripts/demo_rag.py --real-local --expanded
+python scripts/verify_setup.py
 ```
+
+The first command needs internet access to download the model. The second
+indexes the 53 knowledge documents; subsequent searches use local embeddings.
+The verifier checks the platform, installed packages, key presence and local
+imports. It does not validate Gemini connectivity or run training.
 
 Re-run the index command after editing files in
 `src/neural_network_doctor/rag/knowledge_base/`.
@@ -110,9 +159,8 @@ Re-run the index command after editing files in
 
 **Command line** (calls Gemini and trains small models on CPU):
 
-```bash
-python scripts/live_doctor_4_agents.py --live --max-experiments 1 --preset unstable \
-    --follow-up "Why was this change chosen, and how confident should I be?"
+```text
+python scripts/live_doctor_4_agents.py --live --max-experiments 1 --preset unstable --follow-up "Why was this change chosen, and how confident should I be?"
 ```
 
 Useful options: `--max-experiments 1|2|3`, `--preset slow|unstable|narrow|regularized|overfit|healthy`
@@ -160,7 +208,7 @@ and recorded results.
 **Browser interface** (same runner, started in the background):
 
 ```bash
-streamlit run app.py      # http://127.0.0.1:8501
+python -m streamlit run app.py      # http://127.0.0.1:8501
 ```
 
 New investigation → choose a digits preset (or upload a template + data),
@@ -180,6 +228,18 @@ calls, no training); it is skipped unless enabled:
 ```bash
 RUN_LIVE_GEMINI=1 python -m pytest tests/live -m live -q
 ```
+
+On Windows PowerShell, use:
+
+```powershell
+$env:RUN_LIVE_GEMINI = "1"
+python -m pytest tests/live -m live -q
+Remove-Item Env:RUN_LIVE_GEMINI
+```
+
+For the full offline suite, use a Git clone with Git installed; the Git-ignore
+regression requires repository metadata. For a downloaded ZIP, that specific
+test is skipped by the updated test suite.
 
 Full live runs were verified separately with the runner (see [docs/Neural_Network_Doctor_Report.pdf](docs/Neural_Network_Doctor_Report.pdf)).
 
@@ -204,7 +264,12 @@ Full live runs were verified separately with the runner (see [docs/Neural_Networ
 | `temporarily unavailable` (503) | Transient; retried automatically. Re-run if it persists |
 | `Expanded RAG collection is empty` | Run `python scripts/demo_rag.py --real-local --expanded` |
 | `EmbeddingSetupError` | Run the one-time embedding download command above |
-| TensorFlow install fails | Use Python 3.10–3.13 and upgrade pip (`python -m pip install -U pip`) |
+| TensorFlow install fails | Use 64-bit Python 3.11 and upgrade pip (`python -m pip install -U pip`); on Windows install the Visual C++ x64 Redistributable. |
+| `Activate.ps1` is blocked | Use process-scoped `RemoteSigned` if permitted, or invoke `.\.venv\Scripts\python.exe` directly. |
+| `ModuleNotFoundError: neural_network_doctor` | Select the project virtual environment and run `python -m pip install -e . --no-deps` from the repository root. |
+| Windows console encoding error | Run `python -X utf8 -m streamlit run app.py` or `python -X utf8 scripts/verify_setup.py`. |
+| Windows long-path / installation error | Extract to a short local path (e.g. `C:\NNDoctor`), avoid nested ZIP folders, and retry installation. |
+| Port 8501 already in use | Run `python -m streamlit run app.py --server.port 8502` and open the new local URL. |
 
 ## Project structure
 
