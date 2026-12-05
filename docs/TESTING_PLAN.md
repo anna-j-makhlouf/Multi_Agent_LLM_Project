@@ -9,9 +9,30 @@
 > were deleted. The application graph is `graph/improvement_loop.py`.
 
 The local browser and restricted upload boundary can be checked without API
-calls using `.venv/bin/python -m pytest tests/test_browser_app.py tests/test_user_inputs.py tests/test_live_runner.py -q`.
+calls using `python -m pytest tests/test_browser_app.py tests/test_user_inputs.py tests/test_live_runner.py -q`.
 These tests use synthetic fixtures. The uploaded model is a template; baseline
 and candidates are initialized from scratch.
+
+## Cross-platform execution
+
+Use the Windows PowerShell or macOS/Linux setup in the root `README.md` first.
+All `python` commands below assume the project virtual environment is active.
+If activation is unavailable, substitute `.\.venv\Scripts\python.exe` on
+Windows or `.venv/bin/python` on macOS/Linux. Historical demo commands listed
+below for deleted scripts are superseded by the cleanup note above; use the
+current runner and regression tests instead.
+
+Windows acceptance checklist (record actual outcomes; not a claim of completed tests):
+
+| Check | Command / action | Expected result |
+|---|---|---|
+| Dependency integrity | `python -m pip check` | No broken requirements |
+| Native imports | `python scripts/verify_setup.py` | PASS for packages and imports; no API key value printed |
+| Local RAG | Download the embedding model as described in README; `python scripts/demo_rag.py --real-local --expanded` | Local index and retrieved sources, no Gemini calls |
+| Portability regressions | `python -m pytest tests/test_project_setup.py tests/test_live_runner.py tests/test_browser_app.py -q` | Path and UI checks pass; Git-only check may skip for ZIP |
+| Browser | `python -m streamlit run app.py` | Local dashboard opens |
+| Live workflow (opt-in, API use) | Start a digits investigation with one experiment | Measured baseline/candidate results or an explicit provider/validation error |
+| Replay | Open a saved investigation and download its selected model | Model path resolves; replay performs no training or API calls |
 
 ## Objective
 
@@ -157,9 +178,9 @@ Test:
 
 Expected result:
 Safe, validated experimental proposals without changing a model. Run
-`.venv/bin/python -m pytest tests/ -v`, `.venv/bin/python scripts/demo_graph.py`,
-and `.venv/bin/python scripts/verify_setup.py`. Run
-`.venv/bin/python scripts/demo_modification.py` only for a deliberate live
+`python -m pytest tests/ -v`, `python scripts/demo_graph.py`,
+and `python scripts/verify_setup.py`. Run
+`python scripts/demo_modification.py` only for a deliberate live
 Gemini call; offline tests do not establish model compatibility or improvement.
 
 ### Task 7: Evaluation Agent
@@ -185,10 +206,10 @@ Test:
 
 Expected result:
 Python-verified comparisons and bounded Gemini interpretation without model
-training. Run `.venv/bin/python -m pytest tests/ -v`,
-`.venv/bin/python scripts/demo_graph.py`, and
-`.venv/bin/python scripts/verify_setup.py`. Run
-`.venv/bin/python scripts/demo_evaluation.py` only for a deliberate live call;
+training. Run `python -m pytest tests/ -v`,
+`python scripts/demo_graph.py`, and
+`python scripts/verify_setup.py`. Run
+`python scripts/demo_evaluation.py` only for a deliberate live call;
 the demo numbers are synthetic.
 
 ### Task 8: Agent Integration
@@ -220,10 +241,10 @@ Test:
 
 Expected result:
 Successful, bounded multi-agent workflow without a training engine, RAG, or
-live calls. Run `.venv/bin/python -m pytest tests/ -v`,
-`.venv/bin/python scripts/demo_integrated.py`,
-`.venv/bin/python scripts/demo_graph.py`, and
-`.venv/bin/python scripts/verify_setup.py`. Task 8 provides no integrated
+live calls. Run `python -m pytest tests/ -v`,
+`python scripts/demo_integrated.py`,
+`python scripts/demo_graph.py`, and
+`python scripts/verify_setup.py`. Task 8 provides no integrated
 live-demo mode; the isolated agent demos remain deliberate live checks.
 
 ---
@@ -245,8 +266,8 @@ Test:
 
 Expected result:
 Correct factual inspection without model execution or Gemini. Run
-`.venv/bin/python -m pytest tests/ -q` and
-`.venv/bin/python scripts/demo_inspection.py` offline.
+`python -m pytest tests/ -q` and
+`python scripts/demo_inspection.py` offline.
 
 ### Task 10: RAG
 
@@ -274,7 +295,7 @@ Test:
 
 Expected result:
 Working persistent vector retrieval with preserved research grounding. Run
-`.venv/bin/python -m pytest tests/ -q`, `.venv/bin/python scripts/demo_rag.py`,
+`python -m pytest tests/ -q`, `python scripts/demo_rag.py`,
 the existing integrated/inspection/graph demos, `scripts/verify_setup.py`, and
 `git diff --check`. Real-local semantic retrieval remains unverified until the
 optional model is available locally and its results are reviewed.
@@ -310,8 +331,8 @@ Test:
 
 Expected result:
 Real, bounded LangChain tool execution and source-grounded Research behavior.
-Run `.venv/bin/python -m pytest tests/ -q`,
-`.venv/bin/python scripts/demo_tool_calling.py`, the existing offline demos,
+Run `python -m pytest tests/ -q`,
+`python scripts/demo_tool_calling.py`, the existing offline demos,
 `scripts/verify_setup.py`, and `git diff --check`. Do not run `--live`
 automatically.
 
@@ -336,8 +357,8 @@ Test:
 
 Expected result:
 Strict Pydantic and operational validation, sanitized stage errors, and
-Python-owned measurements; agent reasoning can be wrong. Run `.venv/bin/python -m pytest tests/ -q` and
-`.venv/bin/python scripts/demo_structured_outputs.py`; the demonstration uses
+Python-owned measurements; agent reasoning can be wrong. Run `python -m pytest tests/ -q` and
+`python scripts/demo_structured_outputs.py`; the demonstration uses
 synthetic records and scripted responses only. Task 13 revalidates accepted
 `ModificationProposal` objects before applying real Keras changes.
 
@@ -382,15 +403,15 @@ Test:
 Expected result:
 Valid independent Keras candidates or callback configurations, with explicit
 weight and compilation policies and no performance claim. Run
-`.venv/bin/python -m pytest tests/ -q`,
-`.venv/bin/python scripts/demo_model_modification.py`,
-`.venv/bin/python scripts/demo_structured_outputs.py`,
-`.venv/bin/python scripts/demo_inspection.py`,
-`.venv/bin/python scripts/demo_integrated.py`,
-`.venv/bin/python scripts/demo_tool_calling.py`,
-`.venv/bin/python scripts/demo_rag.py`,
-`.venv/bin/python scripts/demo_graph.py`,
-`.venv/bin/python scripts/verify_setup.py`, and `git diff --check`.
+`python -m pytest tests/ -q`,
+`python scripts/demo_model_modification.py`,
+`python scripts/demo_structured_outputs.py`,
+`python scripts/demo_inspection.py`,
+`python scripts/demo_integrated.py`,
+`python scripts/demo_tool_calling.py`,
+`python scripts/demo_rag.py`,
+`python scripts/demo_graph.py`,
+`python scripts/verify_setup.py`, and `git diff --check`.
 
 ### Task 14: Training Engine
 
@@ -431,16 +452,16 @@ Test:
 Expected result:
 Real, reproducible local measurements and saved models with a comparable
 protocol, without a guaranteed improvement. Run
-`.venv/bin/python -m pytest tests/ -q`,
-`.venv/bin/python scripts/demo_training.py`,
-`.venv/bin/python scripts/demo_model_modification.py`,
-`.venv/bin/python scripts/demo_structured_outputs.py`,
-`.venv/bin/python scripts/demo_inspection.py`,
-`.venv/bin/python scripts/demo_integrated.py`,
-`.venv/bin/python scripts/demo_tool_calling.py`,
-`.venv/bin/python scripts/demo_rag.py`,
-`.venv/bin/python scripts/demo_graph.py`,
-`.venv/bin/python scripts/verify_setup.py`, and `git diff --check`.
+`python -m pytest tests/ -q`,
+`python scripts/demo_training.py`,
+`python scripts/demo_model_modification.py`,
+`python scripts/demo_structured_outputs.py`,
+`python scripts/demo_inspection.py`,
+`python scripts/demo_integrated.py`,
+`python scripts/demo_tool_calling.py`,
+`python scripts/demo_rag.py`,
+`python scripts/demo_graph.py`,
+`python scripts/verify_setup.py`, and `git diff --check`.
 
 ### Task 14.5: Controlled Experiment Tool Calling
 
@@ -473,11 +494,11 @@ The default offline demonstration uses a mocked Modification Agent tool
 request and real bundled digits training. It prints one matched
 `AIMessage`/`ToolMessage` exchange and actual measured results, without a
 Gemini request or dataset download. Run
-`.venv/bin/python scripts/demo_experiment_tool.py`,
-`.venv/bin/python scripts/demo_tool_calling.py`,
-`.venv/bin/python scripts/demo_training.py`,
-`.venv/bin/python -m pytest tests/ -q`,
-`.venv/bin/python scripts/verify_setup.py`, and `git diff --check`.
+`python scripts/demo_experiment_tool.py`,
+`python scripts/demo_tool_calling.py`,
+`python scripts/demo_training.py`,
+`python -m pytest tests/ -q`,
+`python scripts/verify_setup.py`, and `git diff --check`.
 
 ### Task 15: Conditional Routing
 
@@ -498,9 +519,9 @@ Test:
   tool, increments attempts, or creates experiment results.
 
 Expected result:
-`.venv/bin/python scripts/demo_conditional_routing.py` prints the actual
+`python scripts/demo_conditional_routing.py` prints the actual
 selected branch and reason for six synthetic, offline fixtures. Run
-`.venv/bin/python -m pytest tests/test_conditional_routing.py -v`, the complete
+`python -m pytest tests/test_conditional_routing.py -v`, the complete
 suite, the integrated and experiment-tool demos, setup verification, and
 `git diff --check`. No model training or Gemini request occurs in routing.
 
@@ -527,7 +548,7 @@ Test:
   a low initial learning rate; no specific improvement amount is asserted.
 
 Expected result:
-`.venv/bin/python scripts/demo_improvement_loop.py` and its optional weak
+`python scripts/demo_improvement_loop.py` and its optional weak
 scenario display actual experiments and the best verified artifact. Run the
 focused `tests/test_improvement_loop.py`, complete suite, prior offline demos,
 setup verification, and `git diff --check`. No live Gemini call or dataset
