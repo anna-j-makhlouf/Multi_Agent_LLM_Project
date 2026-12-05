@@ -178,7 +178,7 @@ calls, no training); it is skipped unless enabled:
 RUN_LIVE_GEMINI=1 python -m pytest tests/live -m live -q
 ```
 
-Full live runs were verified separately with the runner (see `PROJECT_REPORT.md`).
+Full live runs were verified separately with the runner (see 'docs/Neural_Network_Doctor_Report.pdf').
 
 ## Cost and limits
 
