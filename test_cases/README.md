@@ -19,11 +19,12 @@ case's `model.keras` and `dataset.npz` and give the investigation a name.
 
 Command line (uses Gemini; settings from the case's `test_info.json`):
 
-```bash
-python scripts/live_doctor_4_agents.py --live \
-    --model-file test_cases/T03_underfitting/model.keras \
-    --dataset-file test_cases/T03_underfitting/dataset.npz \
-    --max-experiments 2 --epochs 20 --name "T03 underfitting"
+Run from the repository root using the configured virtual environment (see
+[setup instructions](../README.md#setup)). The following single-line command
+works in Windows PowerShell and macOS/Linux shells:
+
+```text
+python scripts/live_doctor_4_agents.py --live --model-file test_cases/T03_underfitting/model.keras --dataset-file test_cases/T03_underfitting/dataset.npz --max-experiments 2 --epochs 20 --name "T03 underfitting"
 ```
 
 ## Cases and recorded results
