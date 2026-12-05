@@ -53,6 +53,8 @@ Main code paths: `scripts/live_doctor_4_agents.py` (runner) →
 
 ## Course requirements map
 
+Paths are relative to `src/neural_network_doctor/`.
+
 | Requirement | Where |
 |---|---|
 | ≥3 distinct LLM agents | `agents/diagnosis.py`, `agents/research.py`, `agents/modification.py`, `agents/evaluation.py` |
@@ -130,7 +132,8 @@ and whether the input features look unscaled; agents get these facts, and the
 report tells you to standardize the features, which no agent change can do.
 
 Each run writes `artifacts/live_doctor_runs/<run_id>/` (models, metadata,
-`run_summary.json`). Abridged real output from live runs on 2026-12-04:
+`run_summary.json`). Abridged real output from live runs on 2026-12-04
+(run with `GEMINI_MAX_RETRIES=2`):
 
 ```text
 Gemini model: gemini-3.5-flash-lite; transient-error retries per call: 2; client-side pacing: 10.0 requests/minute; max invocations: 7
@@ -148,8 +151,8 @@ Final held-out test metrics: {'accuracy': 0.9111, 'loss': 0.2703}
 COMPLETE: all four Gemini agents produced validated results and real candidate training completed.
 ```
 
-**Ready-made test cases:** `test_cases/T01…T10` contain ten flawed (and one healthy)
-models with datasets: low/high learning rate, underfitting, excessive dropout,
+**Ready-made test cases:** `test_cases/T01…T10` contain nine flawed models and one healthy
+control (T10), each with a dataset: low/high learning rate, underfitting, excessive dropout,
 unscaled inputs, single-class collapse and more. Upload one in the browser or pass
 `--model-file`/`--dataset-file`; see `test_cases/README.md` for expected issues
 and recorded results.
@@ -178,7 +181,7 @@ calls, no training); it is skipped unless enabled:
 RUN_LIVE_GEMINI=1 python -m pytest tests/live -m live -q
 ```
 
-Full live runs were verified separately with the runner (see 'docs/Neural_Network_Doctor_Report.pdf').
+Full live runs were verified separately with the runner (see [docs/Neural_Network_Doctor_Report.pdf](docs/Neural_Network_Doctor_Report.pdf)).
 
 ## Cost and limits
 
@@ -219,7 +222,7 @@ src/neural_network_doctor/
 test_cases/                 T01–T10 upload test cases (model + data + expected issue, recorded results)
 tests/                      Offline pytest suite (agent_chain.py and placeholder_graph.py
                             are test-only harness graphs)
-docs/                       Development plan, testing plan, logs and archived task notes
+docs/                       Project plan, testing plan and final report (PDF)
 ```
 
 ## Limitations and responsible use
