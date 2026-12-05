@@ -215,7 +215,9 @@ def absolute_refs(value: object) -> object:
     only whole values that are artifact paths are rewritten, never prose.
     """
     if isinstance(value, str):
-        return str((ROOT / value).resolve()) if value.startswith(ARTIFACT_PREFIX) else value
+        # Also accept relative paths saved by earlier Windows runners.
+        normalized = value.replace("\\", "/")
+        return str((ROOT / normalized).resolve()) if normalized.startswith(ARTIFACT_PREFIX) else value
     if isinstance(value, dict):
         return {key: absolute_refs(item) for key, item in value.items()}
     if isinstance(value, list):
@@ -262,12 +264,12 @@ def launch(run: dict) -> None:
             data_path.write_bytes(run.pop("data_bytes"))
             input_args.extend(["--model-file", str(model_path), "--dataset-file", str(data_path)])
         process = subprocess.Popen(
-            [sys.executable, "-u", str(ROOT / "scripts/live_doctor_4_agents.py"), "--live",
+            [sys.executable, "-X", "utf8", "-u", str(ROOT / "scripts/live_doctor_4_agents.py"), "--live",
              "--seed", str(run["seed"]), "--epochs", str(run["epochs"]),
              "--batch-size", str(run["batch_size"]), "--objective", run["objective"],
              "--max-experiments", str(run["max_experiments"]), "--run-id", run["id"], *input_args],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=error_log,
-            text=True, bufsize=1,
+            text=True, encoding="utf-8", errors="replace", bufsize=1,
         )
         run["process"] = process  # lets the Cancel button terminate this run only
         assert process.stdout is not None
@@ -840,7 +842,7 @@ def show_run(identifier: str) -> None:
             metadata_file = metadata_files[0].resolve()
             if metadata_file.is_relative_to(root) and metadata_file.stat().st_size <= 100_000:
                 try:
-                    baseline_metrics = json.loads(metadata_file.read_text()).get("validation_metrics", {})
+                    baseline_metrics = json.loads(metadata_file.read_text(encoding="utf-8")).get("validation_metrics", {})
                 except (OSError, ValueError):
                     pass
         if not isinstance(baseline_metrics, dict):
@@ -1014,7 +1016,7 @@ def show_run(identifier: str) -> None:
                     metadata = (ROOT / ref).resolve().with_name("metadata.json")
                     if metadata.is_relative_to(artifact_root) and metadata.is_file() and metadata.stat().st_size <= 100_000:
                         try:
-                            architecture = json.loads(metadata.read_text()).get("architecture_summary")
+                            architecture = json.loads(metadata.read_text(encoding="utf-8")).get("architecture_summary")
                         except (OSError, ValueError):
                             architecture = None
                         if architecture:
