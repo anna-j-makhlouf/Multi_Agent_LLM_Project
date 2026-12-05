@@ -282,6 +282,14 @@ def test_portable_paths_strip_only_the_root_prefix(tmp_path) -> None:
     }
 
 
+def test_portable_paths_normalize_windows_separators(tmp_path) -> None:
+    from scripts.live_doctor_4_agents import portable_paths
+
+    root = tmp_path.resolve()
+    value = str(root) + r"\artifacts\live_doctor_runs\abc\model.keras"
+    assert portable_paths(value, root) == "artifacts/live_doctor_runs/abc/model.keras"
+
+
 @pytest.mark.parametrize("seconds", ["10", "9000"])
 def test_runner_rejects_out_of_range_time_limits(monkeypatch, seconds) -> None:
     import scripts.live_doctor_4_agents as runner

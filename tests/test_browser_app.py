@@ -1,5 +1,6 @@
 """The initial browser page renders without starting training or Gemini."""
 
+import pytest
 from pathlib import Path
 from unittest.mock import MagicMock
 import json
@@ -173,7 +174,7 @@ def test_failed_saved_run_explains_recorded_error_without_starting_work(tmp_path
     popen = MagicMock()
     monkeypatch.setattr("subprocess.Popen", popen)
     script = tmp_path / "app.py"
-    script.write_text((Path(__file__).resolve().parents[1] / "app.py").read_text(), encoding="utf-8")
+    script.write_text((Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8"), encoding="utf-8")
     run_id = "deadbeef1234"
     directory = tmp_path / "artifacts" / "live_doctor_runs" / run_id
     directory.mkdir(parents=True)
@@ -262,11 +263,12 @@ def test_follow_up_question_is_passed_to_runner_and_answer_is_shown(monkeypatch)
     assert any("It targeted the measured gap." in str(element.value) for element in app.get("markdown") + app.get("text"))
 
 
-def test_replay_resolves_repo_relative_artifact_refs(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize("separator", ["/", "\\"])
+def test_replay_resolves_repo_relative_artifact_refs(tmp_path, monkeypatch, separator) -> None:
     """Newer runners write repo-relative paths; the app resolves them against its root."""
     monkeypatch.setattr("subprocess.Popen", MagicMock())
     script = tmp_path / "app.py"
-    script.write_text((Path(__file__).resolve().parents[1] / "app.py").read_text(), encoding="utf-8")
+    script.write_text((Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8"), encoding="utf-8")
     run_id = "0123456789ab"
     run_dir = tmp_path / "artifacts" / "live_doctor_runs" / run_id
     baseline_dir, candidate_dir = run_dir / "baseline-aaaaaaaaaaaa", run_dir / "experiment-001-bbbbbbbbbbbb"
@@ -277,13 +279,13 @@ def test_replay_resolves_repo_relative_artifact_refs(tmp_path, monkeypatch) -> N
             "validation_metrics": {"validation_accuracy": accuracy},
             "architecture_summary": "Layer index 0: hidden Dense(8, relu, 72) -> Layer index 1: output Dense(2, softmax, 18)",
         }), encoding="utf-8")
-    relative = f"artifacts/live_doctor_runs/{run_id}/experiment-001-bbbbbbbbbbbb/model.keras"
+    relative = f"artifacts/live_doctor_runs/{run_id}/experiment-001-bbbbbbbbbbbb/model.keras".replace("/", separator)
     payload = {
         "run_id": run_id, "workflow_completed": True,
         "configuration": {"seed": 42, "epochs": 5, "batch_size": 32},
         "objective": {"metric_name": "validation_accuracy", "direction": "maximize"},
         "baseline_accuracy": 0.6, "baseline_score": 0.6, "baseline_details": {},
-        "candidate_details": {"1": {"parent_model_ref": f"artifacts/live_doctor_runs/{run_id}/baseline-aaaaaaaaaaaa/model.keras"}},
+        "candidate_details": {"1": {"parent_model_ref": f"artifacts/live_doctor_runs/{run_id}/baseline-aaaaaaaaaaaa/model.keras".replace("/", separator)}},
         "experiments": [{"experiment_number": 1, "model_ref": relative,
                          "validation_metrics": {"validation_accuracy": 0.8}}],
         "failed_experiments": [], "diagnoses": [], "research": [], "proposals": [], "tool_trace": [],

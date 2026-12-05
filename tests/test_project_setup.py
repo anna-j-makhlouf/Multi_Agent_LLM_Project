@@ -5,6 +5,9 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 import subprocess
+import shutil
+
+import pytest
 
 
 REQUIRED_DIRECTORIES = (
@@ -63,6 +66,8 @@ def test_required_configuration_files_exist(project_root: Path) -> None:
 def test_gitignore_excludes_sensitive_and_generated_files(
     project_root: Path,
 ) -> None:
+    if not (project_root / ".git").exists() or shutil.which("git") is None:
+        pytest.skip("Git-ignore verification requires a Git clone and Git installed")
     result = subprocess.run(
         ["git", "check-ignore", "--no-index", "--stdin"],
         cwd=project_root,
